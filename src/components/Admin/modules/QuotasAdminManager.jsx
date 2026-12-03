@@ -211,7 +211,7 @@ const QuotasAdminManager = ({ onMostrarAlerta, onRecargarEstadisticas, apiBase =
 
       if (res.ok && data.success) {
         onMostrarAlerta?.(
-          `¡Cobro de la quota ${quotaParaCobrar.periodo} para ${quotaParaCobrar.user?.name || 'member'} registrado con éxito!`,
+          `¡Cobro de la quota ${quotaParaCobrar.periodo} para ${quotaParaCobrar.user?.name || 'cliente'} registrado con éxito!`,
           'success'
         );
         setShowModalCobro(false);

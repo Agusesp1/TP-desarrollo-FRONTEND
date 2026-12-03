@@ -7,6 +7,7 @@ const ClasesList = ({
   shiftsFiltrados,
   esMismoDia,
   onPedirReserva,
+  onPedirModificar,
   onPedirCancelar
 }) => {
   if (cargando) {
@@ -42,6 +43,7 @@ const ClasesList = ({
           index={index}
           esMismoDia={esMismoDia}
           onPedirReserva={onPedirReserva}
+          onPedirModificar={onPedirModificar}
           onPedirCancelar={onPedirCancelar}
         />
       ))}

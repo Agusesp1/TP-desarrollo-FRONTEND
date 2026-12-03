@@ -10,7 +10,7 @@ import DateSelector from './shifts/DateSelector';
 import FilterActividadBar from './shifts/FilterActividadBar';
 import ClasesList from './shifts/ClasesList';
 import MisReservasView from './shifts/MisReservasView';
-import { ModalConfirmarReserva, ModalCancelarReserva } from './shifts/ModalesReserva';
+import { ModalConfirmarReserva, ModalCancelarReserva, ModalModificarReserva } from './shifts/ModalesReserva';
 import { API_BASE } from '../../../config/api';
 
 const ShiftsTab = ({ user }) => {
@@ -33,6 +33,7 @@ const ShiftsTab = ({ user }) => {
 
   // Estados de modales
   const [modalReserva, setModalReserva] = useState({ open: false, shift: null });
+  const [modalModificar, setModalModificar] = useState({ open: false, reservation: null });
   const [modalCancelar, setModalCancelar] = useState({ open: false, reservationId: null, nameClase: '' });
   const [guardando, setGuardando] = useState(false);
 
@@ -148,6 +149,61 @@ const ShiftsTab = ({ user }) => {
     }
   };
 
+  // Manejadores de Modificación
+  const handlePedirModificar = (reservation) => {
+    setModalModificar({ open: true, reservation });
+  };
+
+  const handlePedirModificarDesdeShift = (shift) => {
+    const reservaEncontrada = misReservas.find(
+      (r) => r.id === shift.mi_reservation_id
+    );
+    if (reservaEncontrada) {
+      setModalModificar({ open: true, reservation: reservaEncontrada });
+    } else if (shift.mi_reservation_id) {
+      setModalModificar({
+        open: true,
+        reservation: {
+          id: shift.mi_reservation_id,
+          shift_id: shift.id,
+          date: daySeleccionado,
+          shift
+        }
+      });
+    }
+  };
+
+  const handleConfirmarModificacion = async (reservationId, nuevoShiftId, nuevaFecha) => {
+    if (!reservationId || !nuevoShiftId || !nuevaFecha || !user) return;
+    setGuardando(true);
+
+    try {
+      const res = await fetch(`${API_BASE}/reservations/${reservationId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: user.id,
+          shift_id: nuevoShiftId,
+          date: nuevaFecha
+        })
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success) {
+        mostrarMensaje(data.message || '¡Reserva modificada con éxito!', 'success');
+        setModalModificar({ open: false, reservation: null });
+        await cargarDatos();
+      } else {
+        mostrarMensaje(data.message || 'No se pudo modificar la reserva.', 'danger');
+      }
+    } catch (err) {
+      console.error('Error al modificar reserva:', err);
+      mostrarMensaje('Error de conexión al modificar la reserva.', 'danger');
+    } finally {
+      setGuardando(false);
+    }
+  };
+
   // Manejadores de Cancelación
   const handlePedirCancelar = (reservationId, nameClase) => {
     setModalCancelar({ open: true, reservationId, nameClase });
@@ -194,7 +250,7 @@ const ShiftsTab = ({ user }) => {
   };
 
   const dayActualInfo = diasSemana.find((d) => d.id === daySeleccionado) || diasSemana[0];
-  const misReservasHoy = misReservas.filter((r) => r.date === dateHoyISO);
+  const misReservasHoy = misReservas.filter((r) => r.date >= dateHoyISO);
 
   return (
     <div className="mobile-reservations-container p-3 p-md-4">
@@ -219,6 +275,7 @@ const ShiftsTab = ({ user }) => {
           cargando={cargando}
           misReservas={misReservas}
           dateHoyISO={dateHoyISO}
+          onPedirModificar={handlePedirModificar}
           onPedirCancelar={handlePedirCancelar}
           onVolverAClases={() => setVistaActiva('shifts')}
         />
@@ -253,6 +310,7 @@ const ShiftsTab = ({ user }) => {
             shiftsFiltrados={shiftsFiltrados}
             esMismoDia={esMismoDia}
             onPedirReserva={handlePedirReserva}
+            onPedirModificar={handlePedirModificarDesdeShift}
             onPedirCancelar={handlePedirCancelar}
           />
         </>
@@ -265,6 +323,16 @@ const ShiftsTab = ({ user }) => {
         guardando={guardando}
         dateHoyISO={dateHoyISO}
         onConfirmar={handleConfirmarReserva}
+      />
+
+      <ModalModificarReserva
+        modalModificar={modalModificar}
+        setModalModificar={setModalModificar}
+        user={user}
+        dateHoyISO={dateHoyISO}
+        apiBase={API_BASE}
+        guardando={guardando}
+        onConfirmar={handleConfirmarModificacion}
       />
 
       <ModalCancelarReserva

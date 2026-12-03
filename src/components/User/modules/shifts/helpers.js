@@ -46,8 +46,8 @@ export const shiftAplicaEnDia = (daySemanaStr, dateStr) => {
   return false;
 };
 
-// Generar los próximos 7 días comenzando por hoy
-export const generarDias = () => {
+// Generar los próximos N días comenzando por hoy (por defecto 7)
+export const generarDias = (cantidad = 7) => {
   const days = [];
   const nombresDias = ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'];
   const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
@@ -55,7 +55,7 @@ export const generarDias = () => {
   const hoy = new Date();
   const dateHoyISO = getFechaLocalISO(hoy);
 
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < cantidad; i++) {
     const d = new Date();
     d.setDate(hoy.getDate() + i);
     const id = getFechaLocalISO(d);
@@ -71,4 +71,14 @@ export const generarDias = () => {
     });
   }
   return days;
+};
+
+// Formatear fecha YYYY-MM-DD a etiqueta legible (ej: "Jue 04 Dic")
+export const formatearFechaLegible = (dateStr) => {
+  if (!dateStr || !dateStr.includes('-')) return dateStr || '';
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const d = new Date(year, month - 1, day);
+  const nombresDias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  return `${nombresDias[d.getDay()]} ${String(day).padStart(2, '0')} ${meses[month - 1]}`;
 };

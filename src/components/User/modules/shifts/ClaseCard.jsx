@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button, Badge } from 'react-bootstrap';
 
-const ClaseCard = ({ shift, index, esMismoDia, onPedirReserva, onPedirCancelar }) => {
+const ClaseCard = ({ shift, index, esMismoDia, onPedirReserva, onPedirModificar, onPedirCancelar }) => {
   const capacityMax = shift.capacity_maximo || shift.activity?.capacity || 20;
   const capacityActual = shift.cupos_ocupados || 0;
   const cuposDisponibles = Math.max(0, capacityMax - capacityActual);
@@ -103,14 +103,28 @@ const ClaseCard = ({ shift, index, esMismoDia, onPedirReserva, onPedirCancelar }
 
           <div>
             {reservadoPorMi ? (
-              <Button
-                variant="outline-danger"
-                size="sm"
-                className="rounded-pill px-3 py-1 fw-bold"
-                onClick={() => onPedirCancelar(shift.mi_reservation_id, shift.activity?.name || 'Clase')}
-              >
-                Cancelar
-              </Button>
+              <div className="d-flex align-items-center gap-2">
+                <Button
+                  size="sm"
+                  className="btn-shift-modify rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1"
+                  onClick={() => onPedirModificar(shift)}
+                  title="Cambiar horario o día de esta reserva"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                  Modificar
+                </Button>
+                <Button
+                  variant="outline-danger"
+                  size="sm"
+                  className="rounded-pill px-3 py-1 fw-bold"
+                  onClick={() => onPedirCancelar(shift.mi_reservation_id, shift.activity?.name || 'Clase')}
+                >
+                  Cancelar
+                </Button>
+              </div>
             ) : !esMismoDia ? (
               <Button
                 variant="outline-secondary"

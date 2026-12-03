@@ -366,3 +366,94 @@
   color: var(--secondary-accent);
   flex-shrink: 0;
 }
+
+/* Modal Modificar Reserva - Selector compacto de días y horarios */
+.modal-dates-scroll {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 6px 2px 8px;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.modal-dates-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.date-card.date-card-compact {
+  min-width: 60px;
+  height: 76px;
+  border-radius: 13px;
+}
+
+.date-card.date-card-compact .day-num {
+  font-size: 1.15rem;
+}
+
+.date-card.date-card-compact .day-nom {
+  font-size: 0.68rem;
+}
+
+.date-card.date-card-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+  background: rgba(14, 19, 38, 0.45);
+}
+
+.modify-shifts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 245px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.modify-shift-option {
+  background: rgba(26, 32, 59, 0.65);
+  border: 1px solid var(--surface-border);
+  border-left: 4px solid var(--secondary-accent);
+  border-radius: 0.85rem;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  width: 100%;
+}
+
+.modify-shift-option:hover:not(.disabled) {
+  background: rgba(36, 45, 80, 0.85);
+  border-color: var(--secondary-accent);
+  transform: translateY(-1px);
+}
+
+.modify-shift-option.selected {
+  background: rgba(88, 86, 240, 0.18);
+  border-color: var(--brand-highlight);
+  border-left-color: var(--primary-accent);
+  box-shadow: 0 0 14px rgba(88, 86, 240, 0.35);
+}
+
+.modify-shift-option.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  border-left-color: rgba(148, 163, 184, 0.4);
+}
+
+/* Botón Modificar Reserva (consistente con paleta Electric Indigo / Periwinkle Glow) */
+.btn-shift-modify {
+  background: rgba(88, 86, 240, 0.12) !important;
+  border: 1px solid var(--secondary-accent) !important;
+  color: var(--secondary-accent) !important;
+  transition: all 0.2s ease;
+}
+
+.btn-shift-modify:hover,
+.btn-shift-modify:focus {
+  background: linear-gradient(135deg, var(--primary-accent) 0%, var(--primary-hover) 100%) !important;
+  border-color: var(--brand-highlight) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(88, 86, 240, 0.4);
+}

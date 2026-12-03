@@ -1,10 +1,12 @@
 import React from 'react';
 import { Button, Badge, Spinner } from 'react-bootstrap';
+import { formatearFechaLegible } from './helpers';
 
 const MisReservasView = ({
   cargando,
   misReservas,
   dateHoyISO,
+  onPedirModificar,
   onPedirCancelar,
   onVolverAClases
 }) => {
@@ -41,6 +43,8 @@ const MisReservasView = ({
           {misReservas.map((reservation) => {
             const t = reservation.shift;
             const esDeHoy = reservation.date === dateHoyISO;
+            const esFutura = reservation.date > dateHoyISO;
+            const puedeModificar = reservation.date >= dateHoyISO;
 
             return (
               <div key={reservation.id} className="col-12 col-md-6">
@@ -50,8 +54,15 @@ const MisReservasView = ({
                       <span className="time-tag rounded px-2 py-1 fw-bold">
                         {t?.startTime} - {t?.endTime} hs
                       </span>
-                      <Badge bg={esDeHoy ? 'success' : 'secondary'} className="rounded-pill px-2 py-1">
-                        {esDeHoy ? '📅 Para Hoy' : reservation.date}
+                      <Badge
+                        bg={esDeHoy ? 'success' : esFutura ? 'primary' : 'secondary'}
+                        className="rounded-pill px-2 py-1"
+                      >
+                        {esDeHoy
+                          ? '📅 Para Hoy'
+                          : esFutura
+                          ? `📅 ${formatearFechaLegible(reservation.date)}`
+                          : reservation.date}
                       </Badge>
                     </div>
                     <h6 className="fw-bold text-white mb-1 text-truncate">
@@ -65,18 +76,34 @@ const MisReservasView = ({
                     </p>
                   </div>
 
-                  <div className="border-top location-footer pt-3 mt-3 d-flex justify-content-between align-items-center">
+                  <div className="border-top location-footer pt-3 mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <span className="text-success small fw-medium">
                       ✓ Lugar confirmado
                     </span>
-                    <Button
-                      variant="outline-danger"
-                      size="sm"
-                      className="rounded-pill px-3 py-1"
-                      onClick={() => onPedirCancelar(reservation.id, t?.activity?.name || 'Clase')}
-                    >
-                      Cancelar Turno
-                    </Button>
+                    <div className="d-flex align-items-center gap-2">
+                      {puedeModificar && (
+                        <Button
+                          size="sm"
+                          className="btn-shift-modify rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1"
+                          onClick={() => onPedirModificar(reservation)}
+                          title="Cambiar horario o día de esta reserva"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                          </svg>
+                          Modificar
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline-danger"
+                        size="sm"
+                        className="rounded-pill px-3 py-1"
+                        onClick={() => onPedirCancelar(reservation.id, t?.activity?.name || 'Clase')}
+                      >
+                        Cancelar
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
