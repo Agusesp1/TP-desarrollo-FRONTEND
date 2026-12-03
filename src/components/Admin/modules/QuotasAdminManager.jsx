@@ -180,7 +180,7 @@ const QuotasAdminManager = ({ onMostrarAlerta, onRecargarEstadisticas, apiBase =
   };
 
   // ==========================================
-  // REGISTRAR COBRO MANUAL EN VENTANILLA
+  // REGISTRAR COBRO MANUAL
   // ==========================================
   const handleAbrirCobroManual = (quota) => {
     setCuotaParaCobrar(quota);

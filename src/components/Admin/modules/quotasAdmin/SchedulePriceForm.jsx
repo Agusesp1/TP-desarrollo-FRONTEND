@@ -52,7 +52,7 @@ const SchedulePriceForm = ({
               onChange={(e) => setFormPrecio({ ...formPrecio, start_date: e.target.value })}
             />
             <Form.Text className="text-secondary" style={{ fontSize: '0.75rem' }}>
-              Date exacta en que entra en vigencia
+                Fecha exacta en que entra en vigencia
             </Form.Text>
           </Col>
 

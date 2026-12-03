@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Container, Card, Row, Col, Button, Nav, Badge } from 'react-bootstrap';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import './User.css';
 
@@ -10,7 +10,13 @@ import TeacherAgendaTab from './modules/TeacherAgendaTab';
 
 const User = () => {
   const { user, updateUser, logout } = useAuth();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/', { replace: true });
+  };
 
   const esAdmin = user && (user.role === 'admin' || user.email === 'administraciongymfit@gmail.com');
   const esProfesor = user && user.role === 'teacher';
@@ -41,6 +47,10 @@ const User = () => {
       limpiarResiduosModal();
     };
   }, [activeTab]);
+
+  if (!user) {
+    return <Navigate to="/login" state={{ mode: 'login' }} replace />;
+  }
 
   // Compatibilidad: enlaces/retornos de pago antiguos hacia /user?tab=quotas ahora van a /cuotas
   if (hasCuotasParam && !esProfesor && !esAdmin) {
@@ -99,7 +109,7 @@ const User = () => {
                 variant="outline-danger"
                 size="sm"
                 className="rounded-pill px-3"
-                onClick={logout}
+                onClick={handleLogout}
               >
                 Cerrar Sesión
               </Button>
